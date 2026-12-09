@@ -40,6 +40,9 @@ export function obterConfig(): Promise<Config> {
 export function obterApp(): Promise<App> {
   return (G.__noelApp ??= (async (): Promise<App> => {
     const config = await obterConfig();
+    if (config.SEGREDOS_FALTANDO.length) {
+      throw new Error('Faltam variáveis de ambiente: ' + config.SEGREDOS_FALTANDO.join(', '));
+    }
     const { abrirBanco } = await import('./db.js');
     const servico = await import('./servico.js');
     const { criarMercadoPago } = await import('./mercadopago.js');
