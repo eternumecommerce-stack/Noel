@@ -1,0 +1,5 @@
+import { json, rota } from '@/lib/servidor';
+
+export const dynamic = 'force-dynamic';
+
+export const GET = rota<{ id: string }>(({ params, app }) => json(200, { videos: app.svc.videosCompativeis(params.id) }), { admin: true });

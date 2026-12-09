@@ -1,0 +1,8 @@
+import { json, lerJson, rota } from '@/lib/servidor';
+
+export const dynamic = 'force-dynamic';
+
+export const POST = rota<{ id: string }>(async ({ req, params, app }) => {
+  const b = await lerJson<{ motivo?: string }>(app, req);
+  return json(200, { pedido: app.svc.visaoPainel(app.svc.reprovarVideo(params.id, b.motivo), true) });
+}, { admin: true });

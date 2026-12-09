@@ -1,0 +1,8 @@
+/*
+ * Tailwind CSS v4 sem o "preflight" (reset de estilos do navegador):
+ * as páginas usam o CSS original em styles/, que conta com os estilos padrão do navegador.
+ * As classes utilitárias do Tailwind ficam disponíveis para os próximos componentes.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
