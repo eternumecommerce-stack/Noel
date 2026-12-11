@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import ScriptsDaPagina from "@/components/ScriptsDaPagina";
 import "@/styles/estilo.css";
 
+// Mesmas fontes da página inicial (Baskervville nos títulos, DM Sans no texto).
+const FONTES = "https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap";
+
 // Tela da chamada: usada em /c/{codigo} e em /teste (prévia com a marca TESTE).
 // O chamada.js decide o que mostrar pelo endereço da página.
 export const metadataChamada: Metadata = {
@@ -14,12 +17,13 @@ export const viewportChamada: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b0605",
+  themeColor: "#faf6ef",
 };
 
 export default function Chamada() {
   return (
     <>
+      <link rel="stylesheet" href={FONTES} precedence="default" />
       <svg className="sym" aria-hidden="true">
         <symbol id="i-fone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></symbol>
         <symbol id="i-desligar" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.2.3-4.6.7v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1A1 1 0 0 1 0 12.4c0-.3.1-.5.3-.7C3.3 8.8 7.4 7 12 7s8.7 1.8 11.7 4.7c.2.2.3.4.3.7s-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.7-1.8-.3-.2-.6-.5-.6-.9V9.7C15.2 9.3 13.6 9 12 9z" /></symbol>
@@ -39,7 +43,6 @@ export default function Chamada() {
           {/* enquanto toca: a propria camera da crianca na tela inteira, como num celular de verdade */}
           <video id="cam-fundo" className="cam-fundo" muted playsInline autoPlay aria-hidden="true"></video>
           <div className="neve" id="neve" aria-hidden="true"></div>
-          <div className="selo-teste" aria-hidden="true">CHAMADA DE TESTE</div>
 
           {/* carregando */}
           <section className="cena" id="c-carregando">
@@ -49,7 +52,7 @@ export default function Chamada() {
 
           {/* indisponível (mesma mensagem para código errado ou ainda não liberado) */}
           <section className="cena centro" id="c-indisponivel" hidden>
-            <div className="selo">🎄</div>
+            <div className="foto-anel pequeno"><img src="/static/noel.webp" alt="" /></div>
             <h1 className="titulo-m">Chamada indisponível</h1>
             <p className="texto" id="msg-indisponivel">Esta chamada ainda não está disponível. Confira o link recebido ou fale com quem enviou.</p>
             <button type="button" className="btn-ouro" id="tentar-indisponivel">Tentar de novo</button>
@@ -58,6 +61,7 @@ export default function Chamada() {
           {/* convite: o toque libera o som do aparelho */}
           <section className="cena centro" id="c-convite" hidden>
             <div className="foto-anel"><img src="/static/noel.webp" alt="" /></div>
+            <p className="rotulo-claro">Chamada de vídeo</p>
             <h1 className="titulo-g">O Papai Noel<br />quer falar com você</h1>
             <p className="texto">Uma chamada de vídeo direto do Polo Norte, só para <strong className="nome"></strong>.</p>
             <button type="button" className="btn-ouro" id="receber">Receber a chamada</button>
@@ -96,7 +100,7 @@ export default function Chamada() {
           <section className="cena centro" id="c-perdida" hidden>
             <div className="foto-anel pequeno"><img src="/static/noel.webp" alt="" /></div>
             <h1 className="titulo-m">Chamada perdida</h1>
-            <p className="texto">O Papai Noel ainda está esperando. 🎅</p>
+            <p className="texto">O Papai Noel ainda está esperando.</p>
             <button type="button" className="btn-verde" id="ligar-volta"><svg><use href="#i-fone" /></svg>Ligar de volta</button>
           </section>
 
@@ -123,7 +127,8 @@ export default function Chamada() {
             <div className="controles" id="controles">
               <div className="bt"><button type="button" className="redondo vidro" id="bt-camera" aria-label="Ligar ou desligar a câmera"><svg><use href="#i-camera" /></svg></button><span id="txt-camera">Câmera</span></div>
               <div className="bt fixo"><button type="button" className="redondo vermelho" id="desligar" aria-label="Encerrar chamada"><svg><use href="#i-desligar" /></svg></button><span>Encerrar</span></div>
-              <div className="bt"><button type="button" className="redondo vidro" id="bt-som" aria-label="Ligar ou desligar o som"><svg><use href="#i-som" /></svg></button><span id="txt-som">Som</span></div>
+              {/* botão de som escondido a pedido (o chamada.js ainda usa o elemento) */}
+              <div className="bt" hidden><button type="button" className="redondo vidro" id="bt-som" aria-label="Ligar ou desligar o som"><svg><use href="#i-som" /></svg></button><span id="txt-som">Som</span></div>
             </div>
           </section>
 
@@ -132,7 +137,7 @@ export default function Chamada() {
             <div className="foto-anel pequeno"><img src="/static/noel.webp" alt="" /></div>
             <h1 className="titulo-m">Chamada encerrada</h1>
             <p className="texto" id="duracao"></p>
-            <p className="texto suave">Este link continua funcionando. Pode ver de novo quando quiser. 🎄</p>
+            <p className="texto suave">Este link continua funcionando. Pode ver de novo quando quiser.</p>
             <button type="button" className="btn-ouro" id="rever">Ver a chamada de novo</button>
             <a className="btn-verde so-teste" href="/pedido">Quero para o meu filho</a>
           </section>
@@ -140,7 +145,7 @@ export default function Chamada() {
         </div>
       </div>
       </div>
-      <ScriptsDaPagina srcs={["/static/chamada.js?v=20261201e"]} />
+      <ScriptsDaPagina srcs={["/static/chamada.js?v=20261211c"]} />
     </>
   );
 }

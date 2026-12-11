@@ -421,3 +421,90 @@ footer .brand .logo { height: 80px; }
   .brand .logo { height: 50px; }
   footer .brand .logo { height: 64px; }
 }
+
+/* ---------- header da página inicial no desktop (referência: transparente → sólido, some ao descer) ---------- */
+.mast-home > .nav-shell > .pedir { display: none; }
+@media (min-width: 701px) {
+  .mast-home { position: sticky; top: 0; z-index: 30; margin-bottom: -88px; background: transparent; transition: transform .35s cubic-bezier(.2,.7,.1,1), background-color .3s, box-shadow .3s; }
+  .mast-home.solido { background: #ffffffeb; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 #e4d9c8; }
+  .mast-home.escondido { transform: translateY(-100%); }
+  .mast-home .nav-shell { min-height: 88px; width: min(1200px, calc(100% - 96px)); gap: 32px; justify-content: flex-start; }
+  .mast-home .brand .logo { height: 68px; }
+  .mast-home.solido .brand .logo { filter: drop-shadow(0 2px 6px #120c0924); }
+  .mast-home nav { margin-left: auto; gap: 32px; }
+  .mast-home nav a { font-size: 15px; color: #fff8e8c7; transition: color .2s; }
+  .mast-home nav a:hover { color: #fff; }
+  .mast-home nav a::after { left: 0; right: 0; bottom: -4px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.2,.7,.1,1); }
+  .mast-home nav a:hover::after { transform: scaleX(1); }
+  .mast-home.solido nav a { color: #5c4f47; }
+  .mast-home.solido nav a:hover { color: #1e1612; }
+  .mast-home > .nav-shell > .pedir { display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border-radius: 999px; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .2s, transform .2s, box-shadow .2s; }
+  .mast-home > .nav-shell > .pedir:hover { background: #d84043; transform: translateY(-2px); box-shadow: 0 8px 22px #c3343855; }
+  .mast-home + main .hero-content { padding-top: 120px; }
+}
+@media (max-width: 700px) {
+  /* no celular o botão do topo continua o mesmo de antes */
+  .mast-home > .nav-shell > .pedir { display: inline-flex; background: var(--gold); color: var(--deep); padding: 9px 16px; border-radius: 30px; font-weight: 700; font-size: .82rem; text-decoration: none; white-space: nowrap; }
+  .mast-home nav { display: none; }
+}
+
+/* ---------- fundo do topo no desktop: Papai Noel ao telefone na lareira ---------- */
+@media (min-width: 1001px) {
+  .hero-photo, .hero-photo picture { display: block; }
+  .hero-photo { inset: 0; }
+  .hero-photo picture { height: 100%; }
+  .hero-photo { opacity: 1; }
+  .hero-photo img { object-position: 100% 30%; }
+  /* degradê só em preto (sem o verde) */
+  .hero { background: #0b0806; }
+  .hero::before { background: linear-gradient(90deg, #0b0806e6 0%, #0b0806b3 30%, #0b080640 52%, transparent 70%), linear-gradient(0deg, #0b0806 0%, transparent 22%), linear-gradient(180deg, #0b080699 0%, transparent 18%); }
+  .hero-glow { display: none; }
+}
+/* TEMPORÁRIO: no desktop o celular de demonstração (e o card "Papai Noel está ligando") sai do topo
+   para a foto de fundo aparecer inteira. Para voltar, apague esta regra. O espaço da coluna continua. */
+@media (min-width: 1001px) {
+  .hero-content > .art { visibility: hidden; }
+}
+
+/* ---------- topo no celular igual à referência: foto vertical na tela toda, header transparente,
+   camada escura em preto e texto embaixo. O celular de demonstração sai (temporário, como no desktop). ---------- */
+@media (max-width: 1000px) {
+  .hero-content > .art { display: none; }
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: 72px; }
+  /* header transparente sobre a foto; ao rolar fica escuro, some ao descer e volta ao subir */
+  .mast-home { position: sticky; top: 0; z-index: 30; margin-bottom: -72px; background: transparent; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform .35s cubic-bezier(.2,.7,.1,1), background-color .3s; }
+  .mast-home.solido { background: #0b0806e6; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .mast-home.escondido { transform: translateY(-100%); }
+  .mast-home .nav-shell { min-height: 72px; }
+  .mast-home .brand .logo { height: 58px; filter: drop-shadow(0 2px 8px #0006); }
+  .mast-home > .nav-shell > .pedir { min-height: 40px; align-items: center; padding: 0 16px; border: 1px solid #fff8e84d; border-radius: 999px; background: #120c0959; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff8e8; font-weight: 500; font-size: .875rem; }
+
+  /* foto na tela toda + camada escura em preto (mesma da referência) */
+  .hero { background: #0b0806; }
+  .hero-photo { inset: 0; height: auto; }
+  .hero-photo picture { display: block; height: 100%; }
+  .hero-photo img { object-position: 55% 24%; }
+  .hero-photo::after { content: none; }
+  .hero::before { background: linear-gradient(180deg, #120c098c 0%, #120c0921 24%, #120c0966 44%, #120c09c7 64%, #120c09f0 100%); }
+  .hero-glow { display: none; }
+
+  /* texto embaixo, alinhado à esquerda, botão vermelho com o "Ver exemplo" ao lado */
+  .intro { min-height: 100svh; padding-top: 120px; padding-bottom: 44px; }
+  .intro > p { color: #fff8e8; }
+  .actions { flex-direction: row; align-items: center; gap: 22px; }
+  .actions .primary { width: auto; min-height: 52px; padding: 0 32px; }
+  .actions .secondary { align-self: center; }
+  .intro .hero-note { text-align: left; color: #fff8e8bf; }
+}
+/* topo no celular: textos e botão um pouco menores */
+@media (max-width: 700px) {
+  .intro .eyebrow { font-size: .62rem; margin-bottom: 10px; }
+  .intro h1 { font-size: clamp(2.4rem, 10.6vw, 3.4rem); }
+  .intro > p { font-size: .9rem; line-height: 1.5; margin-top: 14px; }
+  .actions { margin-top: 22px; }
+  .actions .primary { min-height: 46px; padding: 0 26px; font-size: .92rem; }
+  .actions .secondary { font-size: .85rem; }
+  .intro .hero-note { font-size: .7rem; margin-top: 14px; }
+}

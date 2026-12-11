@@ -28,15 +28,15 @@ export default async function Landing() {
         </defs>
       </svg>
       <a className="skip" href="#inicio">Ir para o conteúdo</a>
-      <header className="mast">
+      <header className="mast mast-home">
         <div className="nav-shell">
           <a className="brand" href="#inicio" aria-label="Ligação Noel, início"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></a>
-          <nav aria-label="Navegação principal"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas" className="nav-duvidas">Dúvidas</a><a href="/pedido" className="pedir">Fazer pedido</a></nav>
+          <nav aria-label="Navegação principal"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas" className="nav-duvidas">Dúvidas</a></nav><a href="/pedido" className="pedir">Montar pedido</a>
         </div>
       </header>
       <main id="inicio">
         <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-photo" aria-hidden="true"><img src="/noel.webp" alt="" fetchPriority="high" /></div>
+          <div className="hero-photo" aria-hidden="true"><picture><source media="(min-width: 1001px)" srcSet="/noel-lareira.webp" /><source media="(max-width: 1000px)" srcSet="/noel-telefone-vertical.webp" /><img src="/noel.webp" alt="" fetchPriority="high" /></picture></div>
           <div className="hero-glow" aria-hidden="true"></div><div className="snow" aria-hidden="true"></div>
           <div className="hero-content shell">
             <div className="intro">
@@ -142,7 +142,7 @@ export default async function Landing() {
       </main>
       <footer><div className="shell"><a className="brand" href="#inicio" aria-label="Ligação Noel, início"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></a><span>Uma surpresa de Natal, pelo nome.</span><a href="#inicio">Voltar ao início</a></div></footer>
       <dialog id="stage" aria-label="Prévia da chamada do Papai Noel" aria-describedby="disclosure"><div className="stage-inner"><button id="close" type="button" aria-label="Fechar prévia">×</button><div id="stage-phone"></div><p id="disclosure">Exemplo de chamada feita para o Renato. Se você permitir, sua câmera aparece só no seu aparelho e nada é gravado.</p></div></dialog>
-      <ScriptsDaPagina srcs={["/pixel.js", "/app.js?v=20261209c", "/anim.js?v=20261209a", "/depoimentos.js?v=20261209c"]} />
+      <ScriptsDaPagina srcs={["/pixel.js", "/app.js?v=20261209c", "/anim.js?v=20261209a", "/depoimentos.js?v=20261209c", "/header.js?v=20261211b"]} />
     </>
   );
 }

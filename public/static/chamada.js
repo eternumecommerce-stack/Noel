@@ -68,7 +68,7 @@
       const t = audio.currentTime + 0.05;
       [[784, 0], [988, 0.16], [1175, 0.32], [988, 0.48], [1319, 0.7]].forEach(([f, d]) => sino(f, t + d, 0.55));
       [[784, 1.25], [988, 1.41], [1175, 1.57], [988, 1.73], [1319, 1.95]].forEach(([f, d]) => sino(f, t + d, 0.55));
-      if (navigator.vibrate) navigator.vibrate([500, 250, 500]);
+      if (navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) navigator.vibrate([500, 250, 500]);
     };
     frase();
     tocando = setInterval(frase, 4200);
@@ -76,7 +76,7 @@
   function pararToque() {
     clearInterval(tocando);
     tocando = null;
-    if (navigator.vibrate) navigator.vibrate(0);
+    if (navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) navigator.vibrate(0);
   }
 
   // ---------- dados ----------
@@ -102,7 +102,14 @@
       video.src = dados.video_url;
       fundo.src = dados.video_url;
     }
-    mostrar(TESTE ? 'permissao' : 'convite');
+    // No teste do site a chamada já começa tocando (sem a tela da câmera).
+    if (TESTE) {
+      querCamera = false;
+      // sem toque na página o navegador segura o som: o primeiro toque libera o toque da chamada
+      document.addEventListener('pointerdown', () => { try { if (audio) audio.resume(); } catch { /* sem som */ } }, { once: true });
+      return chamar();
+    }
+    mostrar('convite');
   }
 
   // ---------- tocar ----------

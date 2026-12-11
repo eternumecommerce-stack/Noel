@@ -16,7 +16,8 @@ export async function proxy(request: NextRequest) {
   if (caminho === "/painel") {
     csp = `default-src 'self'; media-src 'self' blob:; img-src 'self' data:; ${estilo()}; ${script}; frame-ancestors 'none'`;
   } else if (caminho === "/teste" || caminho.startsWith("/c/")) {
-    csp = `default-src 'self'; media-src 'self' blob: ${config.BASE_URL}; connect-src 'self' ${config.BASE_URL}; img-src 'self' data:; ${estilo()}; ${script}; frame-ancestors 'none'`;
+    // Fontes do Google liberadas como na landing (mesmo visual).
+    csp = `default-src 'self'; media-src 'self' blob: ${config.BASE_URL}; connect-src 'self' ${config.BASE_URL}; img-src 'self' data:; ${estilo(" https://fonts.googleapis.com")}; font-src 'self' https://fonts.gstatic.com; ${script}; frame-ancestors 'none'`;
   } else {
     // A landing carrega as fontes Baskervville e DM Sans do Google Fonts.
     // Pixels (Meta/TikTok) só entram na CSP quando têm ID no .env.

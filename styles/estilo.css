@@ -1,128 +1,171 @@
-/* Tela da chamada do Papai Noel */
+/* Tela da chamada do Papai Noel — mesmo visual da página inicial:
+   telas de aviso em creme com títulos em Baskervville e botão vermelho;
+   tela tocando e chamada em andamento no escuro (preto), como o topo da landing. */
+:root{
+  --pine:#092b24; --texto:#4f6258; --suave:#7d8a82; --linha:#e6e0d3;
+  --creme:#faf6ef; --red:#c33438; --red2:#ad2b2f; --gold:#e5bb78; --preto:#0b0806;
+  --serif:Baskervville,Georgia,"Times New Roman",serif;
+  --sans:"DM Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{font:16px/1.45 "SF Pro Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;background:#0b0605;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{font:16px/1.5 var(--sans);color:var(--pine);background:var(--creme);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .sym{position:absolute;width:0;height:0;overflow:hidden}
 svg{fill:currentColor}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
-/* palco: no celular ocupa tudo; no computador vira um aparelho no centro */
-.palco{height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#3a1410 0%,#120807 55%,#070404 100%)}
+/* palco: no celular ocupa tudo; no computador vira um aparelho no centro da página creme */
+.palco{height:100dvh;display:grid;place-items:center;background:var(--creme)}
 .aparelho{width:100%;height:100%}
-.tela{position:relative;width:100%;height:100%;overflow:hidden;overflow:clip;background:#0d0706}
+.tela{position:relative;width:100%;height:100%;overflow:hidden;overflow:clip;background:var(--creme);transition:background-color .5s}
 @media (min-width:700px) and (min-height:640px){
-  .aparelho{width:min(400px,calc((100dvh - 48px) * .48));height:min(860px,calc(100dvh - 48px));border-radius:58px;padding:11px;background:linear-gradient(160deg,#6a6170,#2d2833 40%,#56505e);box-shadow:0 40px 90px #000c,0 0 0 1px #ffffff18 inset}
-  .tela{border-radius:48px}
-  .tela:before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:108px;height:31px;border-radius:20px;background:#000;z-index:30}
+  /* atrás do aparelho, o mesmo fundo do topo da página inicial: Papai Noel na lareira com o degradê preto */
+  .palco{background:linear-gradient(90deg,#0b0806e6 0%,#0b0806b3 30%,#0b080640 52%,transparent 70%),linear-gradient(0deg,#0b0806 0%,transparent 22%),linear-gradient(180deg,#0b080699 0%,transparent 18%),#0b0806 url(/noel-lareira.webp) 100% 30%/cover no-repeat}
+  .aparelho{width:min(400px,calc((100dvh - 48px) * .48));height:min(860px,calc(100dvh - 48px));border-radius:54px;padding:10px;background:#16120f;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff1a}
+  .tela{border-radius:45px}
+  .tela:before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:30}
 }
 
-/* fundo desfocado (vídeo do Noel) */
-.cam-fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .8s;filter:brightness(.62)}
+/* telas escuras: tocando e em chamada */
+.tela[data-estado="tocando"],.tela[data-estado="ativa"]{background:var(--preto);color:#fff}
+.fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(24px) brightness(.7);transform:scale(1.15);opacity:0;transition:opacity 1s}
+/* tocando: a foto do Papai Noel ao telefone na tela toda (como o topo da landing), sem o vídeo desfocado */
+.tela[data-estado="tocando"]{background:var(--preto) url(/noel-telefone-vertical.webp) 55% 22%/cover no-repeat}
+.tela[data-estado="tocando"] .fundo{opacity:0}
+.tela[data-estado="tocando"]:not(.com-camera) .avatar-pulso{visibility:hidden}
+.cam-fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .8s;filter:brightness(.7)}
 .tela.com-camera[data-estado="tocando"] .cam-fundo,.tela.com-camera[data-estado="permissao"] .cam-fundo{opacity:1}
 .tela.com-camera[data-estado="tocando"] .fundo{opacity:0}
-.fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) saturate(1.25) brightness(.55);transform:scale(1.2);opacity:0;transition:opacity 1.2s}
-.tela[data-estado="tocando"] .fundo,.tela[data-estado="perdida"] .fundo{opacity:.7}
-/* Fundo verde aprovado pelo Márcio: fica verde com qualquer vídeo (o vídeo entra só como luz e sombra) */
-.tela[data-estado="tocando"],.tela[data-estado="perdida"]{background:radial-gradient(ellipse at 50% 30%,#2a8456 0%,#145236 45%,#0a2a1c 100%)}
-.tela[data-estado="tocando"] .fundo,.tela[data-estado="perdida"] .fundo{mix-blend-mode:luminosity}
-.tela:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 28%,#c0612f33,transparent 60%),linear-gradient(#0000 55%,#000a);z-index:1}
-.tela[data-estado="ativa"]:after{display:none}
+/* camada escura em preto, a mesma do topo da landing */
+.tela:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s;background:linear-gradient(180deg,#120c098c 0%,#120c0926 30%,#120c098c 65%,#120c09e0 100%)}
+.tela[data-estado="tocando"]:after,.tela.com-camera[data-estado="permissao"]:after{opacity:1}
+/* na permissão com a câmera já aparecendo atrás, o texto passa a ser claro */
+.tela.com-camera[data-estado="permissao"]{color:#fff}
 
-/* neve */
-.neve{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.neve i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.0;animation:cair linear infinite}
-@keyframes cair{0%{transform:translate3d(0,-10px,0);opacity:0}10%{opacity:var(--o)}100%{transform:translate3d(var(--dx),110vh,0);opacity:0}}
-.tela[data-estado="ativa"] .neve{display:none}
+/* sem neve: visual mais limpo */
+.neve{display:none}
 
 /* cenas */
-.cena{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:calc(70px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom));animation:surgir .5s ease both}
-.cena.centro{justify-content:center;text-align:center;gap:16px}
-@keyframes surgir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cena{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:calc(72px + env(safe-area-inset-top)) 30px calc(40px + env(safe-area-inset-bottom));animation:surgir .45s ease both}
+.cena.centro{justify-content:center;text-align:center;gap:14px}
+@keyframes surgir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #c-carregando{justify-content:center;gap:16px}
-.baixo{color:#ffffffb0;font-size:14px}
+.baixo{color:var(--suave);font-size:14px}
 
-.titulo-g{font:800 clamp(30px,8.4vw,38px)/1.08 "SF Pro Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
-.titulo-m{font:750 28px/1.1 "SF Pro Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
-.texto{color:#ffffffc8;font-size:15.5px;max-width:300px}
-.texto.suave{color:#ffffff90;font-size:13.5px}
-.texto strong{color:#fff}
-.dica{display:flex;align-items:center;gap:7px;color:#ffffff99;font-size:13px}
+.rotulo-claro{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-top:6px}
+.titulo-g{font:400 clamp(32px,8.6vw,38px)/1.06 var(--serif);letter-spacing:-.035em;color:inherit}
+.titulo-m{font:400 31px/1.08 var(--serif);letter-spacing:-.03em;color:inherit}
+.texto{color:var(--texto);font-size:15px;max-width:300px}
+.texto strong{color:var(--pine);font-weight:600}
+.texto.suave{color:var(--suave);font-size:13px}
+.tela.com-camera[data-estado="permissao"] .texto{color:#ffffffd0}
+.tela.com-camera[data-estado="permissao"] .texto strong{color:#fff}
+.tela.com-camera[data-estado="permissao"] .texto.suave{color:#ffffffa0}
+.dica{display:flex;align-items:center;gap:7px;color:var(--suave);font-size:13px}
 .dica svg{width:16px;height:16px}
-.selo{font-size:56px}
 
-.foto-anel{width:104px;height:104px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#f2c46d,#fff3cf,#c98a2b,#f2c46d);box-shadow:0 0 50px #e6a23c55;animation:brilho 3.5s ease-in-out infinite}
-.foto-anel.pequeno{width:84px;height:84px}
-.foto-anel img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;border:3px solid #120807}
-@keyframes brilho{50%{box-shadow:0 0 80px #e6a23c88}}
+/* foto do Papai Noel: círculo simples, sem brilho */
+.foto-anel{width:96px;height:96px;border-radius:50%;padding:3px;background:#fff;box-shadow:0 0 0 1px var(--linha),0 10px 26px #092b2414}
+.foto-anel.pequeno{width:80px;height:80px}
+.foto-anel img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block}
 
-.btn-ouro{background:linear-gradient(#ffe3a1,#f0b84f);color:#3a1d05;font-weight:750;font-size:16px;padding:15px 30px;border-radius:99px;box-shadow:0 10px 30px #f0b84f55,0 2px 0 #b97c1f;transition:transform .1s}
+/* botões no estilo da landing */
+.btn-ouro{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:8px;background:var(--red);color:#fff;font-weight:600;font-size:15.5px;padding:0 30px;border-radius:999px;box-shadow:0 8px 22px #c3343833;transition:background .2s,transform .15s}
+.btn-ouro:hover{background:var(--red2)}
 .btn-ouro:active{transform:scale(.97)}
+.btn-texto{background:none;border:0;color:var(--texto);font-size:14.5px;padding:8px 18px;text-decoration:underline;text-decoration-color:#4f625866;text-underline-offset:5px}
+.tela.com-camera[data-estado="permissao"] .btn-texto{color:#ffffffc0;text-decoration-color:#fff6}
+.btn-verde{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 26px;border-radius:999px;border:1px solid #092b2433;color:var(--pine);font-weight:600;font-size:15px;text-decoration:none;transition:border-color .2s,background .2s}
+.btn-verde:hover{border-color:var(--pine);background:#fff}
+.btn-verde svg{width:18px;height:18px}
+/* "Ligar de volta" é a ação principal da chamada perdida */
+#ligar-volta{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 22px #c3343833}
+#ligar-volta:hover{background:var(--red2)}
+
+.selo-cam{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#c3343812;color:var(--red)}
+.selo-cam svg{width:28px;height:28px}
+.tela.com-camera[data-estado="permissao"] .selo-cam{background:#ffffff1f;color:#fff}
+
+/* marcas do modo teste */
 .selo-teste,.marca-passando,.tag-teste,.cena .so-teste{display:none}
-.modo-teste .selo-teste{display:block;position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#f0b84f;color:#2a1606;font-size:11px;font-weight:800;letter-spacing:.12em;padding:4px 10px;border-radius:7px;pointer-events:none}
+.modo-teste .selo-teste{display:block;position:absolute;z-index:9;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--linha);color:var(--red);font-size:10px;font-weight:700;letter-spacing:.16em;padding:5px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.modo-teste[data-estado="tocando"] .selo-teste,.modo-teste[data-estado="ativa"] .selo-teste,.modo-teste.com-camera[data-estado="permissao"] .selo-teste{background:#ffffff1a;border-color:#ffffff33;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (max-width:699px),(max-height:639px){.modo-teste .selo-teste{top:calc(16px + env(safe-area-inset-top))}}
 .modo-teste .cena .so-teste{display:inline-flex}
 .modo-teste .marca-passando{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.marca-passando span{position:absolute;white-space:nowrap;text-align:center;font-weight:800;font-size:15px;line-height:1.25;letter-spacing:.06em;color:#ffffff80;text-shadow:0 1px 3px #0009;animation:marca-anda 11s linear infinite!important}
+.marca-passando span{position:absolute;white-space:nowrap;text-align:center;font-weight:700;font-size:14px;line-height:1.25;letter-spacing:.06em;color:#ffffff70;text-shadow:0 1px 3px #0008;animation:marca-anda 11s linear infinite!important}
 @keyframes marca-anda{0%{left:8%;top:22%}25%{left:42%;top:50%}50%{left:10%;top:70%}75%{left:40%;top:34%}100%{left:8%;top:22%}}
-.modo-teste .tag-teste{display:flex;position:absolute;z-index:6;left:14px;right:14px;bottom:calc(128px + env(safe-area-inset-bottom));gap:9px;align-items:center;padding:9px 12px;border-radius:13px;background:#000a;backdrop-filter:blur(6px);font-size:12.5px;line-height:1.3}
-.tag-teste b{flex:none;background:#f0b84f;color:#2a1606;border-radius:6px;padding:3px 8px;font-size:12px;letter-spacing:.08em}
-.btn-texto{background:none;border:0;color:#ffffffb0;font-size:15px;padding:8px 18px;text-decoration:underline;text-underline-offset:4px}
-.selo-cam{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#ffffff1c;border:1.5px solid #ffffff40}
-.selo-cam svg{width:34px;height:34px;fill:#fff}
-.btn-verde{display:inline-flex;align-items:center;gap:9px;background:#22c55e;color:#fff;font-weight:700;padding:14px 26px;border-radius:99px;box-shadow:0 10px 30px #22c55e55}
-.btn-verde svg{width:20px;height:20px}
+.modo-teste .tag-teste{display:flex;position:absolute;z-index:6;left:14px;right:14px;bottom:calc(128px + env(safe-area-inset-bottom));gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#0b0806b3;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12.5px;line-height:1.35;color:#ffffffd8}
+.tag-teste b{flex:none;background:var(--red);color:#fff;border-radius:999px;padding:3px 9px;font-size:10.5px;letter-spacing:.12em}
 
 /* tocando */
 .tocando{justify-content:space-between}
-.cab-chamada{text-align:center;display:grid;gap:4px}
-.rotulo{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ffffffb8}
-.rotulo svg{width:15px;height:15px}
-.quem{font:800 42px/1.05 "SF Pro Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.025em;text-shadow:0 2px 20px #0008}
-.sub{color:#ffffffcc;font-size:16px}
+.cab-chamada{text-align:center;display:grid;gap:6px;padding-top:24px}
+.rotulo{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.rotulo svg{width:14px;height:14px}
+.quem{font:400 46px/1.02 var(--serif);letter-spacing:-.04em}
+.sub{color:#ffffffc8;font-size:15px}
 .avatar-pulso{position:relative;width:132px;height:132px;display:grid;place-items:center}
-.avatar-pulso img{position:relative;width:124px;height:124px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:3px solid #ffffffd0;box-shadow:0 12px 40px #0009;animation:balanca 2.4s ease-in-out infinite}
-.onda{position:absolute;inset:0;border-radius:50%;border:2px solid #ffffff70;animation:onda 2.4s ease-out infinite}
-.onda.o2{animation-delay:.8s}.onda.o3{animation-delay:1.6s}
-@keyframes onda{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.1);opacity:0}}
-@keyframes balanca{0%,100%{transform:rotate(0)}8%{transform:rotate(-6deg)}16%{transform:rotate(6deg)}24%{transform:rotate(-4deg)}32%{transform:rotate(0)}}
+.avatar-pulso img{position:relative;width:124px;height:124px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #fff;box-shadow:0 14px 40px #0008}
+.onda{position:absolute;inset:0;border-radius:50%;border:1px solid #ffffff55;animation:onda 2.6s ease-out infinite}
+.onda.o2{animation-delay:.87s}.onda.o3{animation-delay:1.73s}
+@keyframes onda{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
 .botoes-chamada{width:100%;display:flex;justify-content:space-around;padding:0 10px}
-.bt{display:grid;justify-items:center;gap:8px;font-size:13px;color:#ffffffd8}
-.redondo{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;transition:transform .12s,background .2s}
-.redondo svg{width:32px;height:32px}
-.redondo:active{transform:scale(.92)}
-.vermelho{background:#ef4444;box-shadow:0 10px 30px #ef444466}
-.verde{background:#22c55e;box-shadow:0 10px 30px #22c55e66}
-.vidro{background:#ffffff2e;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.vidro.off{background:#fff;color:#111}
-.pula{animation:pula 1.6s ease-in-out infinite}
-@keyframes pula{0%,60%,100%{transform:translateY(0)}20%{transform:translateY(-10px)}35%{transform:translateY(0)}48%{transform:translateY(-4px)}}
-.pula svg{animation:treme 1.6s ease-in-out infinite}
-@keyframes treme{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+.bt{display:grid;justify-items:center;gap:8px;font-size:13px;color:#ffffffd0}
+.redondo{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:transform .12s,background .2s}
+.redondo svg{width:30px;height:30px}
+.redondo:active{transform:scale(.93)}
+.vermelho{background:var(--red)}
+.vermelho:hover{background:var(--red2)}
+.verde{background:#2f8f5b}
+.verde:hover{background:#287c4f}
+.vidro{background:#ffffff26;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.vidro.off{background:#fff;color:var(--pine)}
+.pula svg{animation:treme 1.8s ease-in-out infinite}
+@keyframes treme{0%,55%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
 
 /* em chamada */
 .ativa{padding:0;background:#000}
 .principal{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.topo-ativa{position:absolute;top:0;left:0;right:0;z-index:6;padding:calc(54px + env(safe-area-inset-top)) 20px 30px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(#000a,#0000);transition:opacity .4s}
-.nome-noel{font-weight:700;font-size:17px;text-shadow:0 1px 8px #000a}
-.tempo{font-size:13px;color:#ffffffcc;font-variant-numeric:tabular-nums}
-.pip{position:absolute;right:14px;top:calc(104px + env(safe-area-inset-top));z-index:7;width:30%;max-width:132px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #000a;border:1.5px solid #ffffff55;background:#222;touch-action:none;animation:surgir .4s ease both}
+.topo-ativa{position:absolute;top:0;left:0;right:0;z-index:6;padding:calc(54px + env(safe-area-inset-top)) 20px 30px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(#0b0806a6,#0b080600);transition:opacity .4s}
+.nome-noel{font:400 22px/1.1 var(--serif);letter-spacing:-.02em;text-shadow:0 1px 8px #0008}
+.tempo{font-size:13px;color:#ffffffc0;font-variant-numeric:tabular-nums}
+.pip{position:absolute;right:14px;top:calc(104px + env(safe-area-inset-top));z-index:7;width:30%;max-width:132px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px #0009;border:1px solid #ffffff55;background:#222;touch-action:none;animation:surgir .4s ease both}
 .pip video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .pip .voce{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;text-shadow:0 1px 4px #000}
-.controles{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-evenly;padding:40px 10px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b);transition:opacity .4s,transform .4s}
-.controles .redondo{width:62px;height:62px}
-.controles .redondo svg{width:27px;height:27px}
+.controles{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-evenly;padding:40px 10px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(#0b080600,#0b0806c0);transition:opacity .4s,transform .4s}
+.controles .redondo{width:60px;height:60px}
+.controles .redondo svg{width:26px;height:26px}
 .ativa.quieto .controles{background:none}
 .ativa.quieto .controles .bt:not(.fixo){opacity:0;transform:translateY(20px);pointer-events:none}
 .controles .bt{transition:opacity .4s,transform .4s}
 .ativa.quieto .controles .fixo span{opacity:0}
 .ativa.quieto .topo-ativa{opacity:0}
-.conectando{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:14px;background:#0d0706;transition:opacity .6s;font-size:14px;color:#ffffffc0}
+.conectando{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--preto);transition:opacity .6s;font-size:14px;color:#ffffffb8}
 .conectando.some{opacity:0;pointer-events:none}
-.aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:#000b;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:18px 22px;display:grid;justify-items:center;gap:12px;text-align:center;width:min(280px,80%)}
-.girando{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff2a;border-top-color:#22c55e;animation:gira .9s linear infinite}
+.aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:#0b0806cc;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px;padding:18px 22px;display:grid;justify-items:center;gap:12px;text-align:center;width:min(280px,80%);color:#fff}
+.girando{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--linha);border-top-color:var(--red);animation:gira .9s linear infinite}
+.ativa .girando{border-color:#ffffff2a;border-top-color:#fff}
 @keyframes gira{to{transform:rotate(360deg)}}
 
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}
-  .neve{display:none}
 }
+
+/* depois da chamada (encerrada e perdida): o mesmo fundo da tela tocando, texto claro embaixo */
+.tela[data-estado="encerrada"],.tela[data-estado="perdida"]{background:var(--preto) url(/noel-telefone-vertical.webp) 55% 22%/cover no-repeat;color:#fff}
+.tela[data-estado="encerrada"]:after,.tela[data-estado="perdida"]:after{opacity:1}
+#c-encerrada,#c-perdida{justify-content:flex-end;gap:12px;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+#c-encerrada .foto-anel,#c-perdida .foto-anel{display:none}
+#c-encerrada .texto,#c-perdida .texto{color:#ffffffd6}
+#c-encerrada .texto.suave{color:#ffffffa6}
+#c-encerrada .btn-verde{border-color:#ffffff66;color:#fff}
+#c-encerrada .btn-verde:hover{background:#ffffff1a;border-color:#fff}
+/* botões nunca quebram em duas linhas */
+.btn-ouro,.btn-verde{white-space:nowrap}
+#c-encerrada .btn-ouro,#c-encerrada .btn-verde{width:100%;max-width:280px}
+/* o título ("Chamada encerrada" / "Chamada perdida") fica em cima, como o "Papai Noel" da tela tocando; o resto fica embaixo */
+#c-encerrada,#c-perdida{justify-content:flex-start}
+#c-encerrada .titulo-m,#c-perdida .titulo-m{margin-top:24px;margin-bottom:auto;font-size:40px;line-height:1.04;letter-spacing:-.04em;text-shadow:0 2px 18px #0008}

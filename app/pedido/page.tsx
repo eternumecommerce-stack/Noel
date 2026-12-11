@@ -31,10 +31,6 @@ export default async function Pedido() {
         <symbol id="star" viewBox="0 0 40 40"><path d="M20 0l4.1 15.9L40 20l-15.9 4.1L20 40l-4.1-15.9L0 20l15.9-4.1Z" /></symbol>
         <symbol id="receiver" viewBox="0 0 24 24"><path d="M5.2 2.7c.8-.4 1.7-.1 2.1.6l2 3.7c.4.7.3 1.5-.3 2l-1.5 1.5c1.3 2.7 3.4 4.9 6.2 6.2l1.5-1.5c.5-.6 1.4-.7 2-.3l3.7 2c.8.4 1 1.4.6 2.1-.7 1.6-2.2 3.1-4.4 2.8C9.6 20.9 3.1 14.4 2.3 7c-.3-2.1 1.3-3.6 2.9-4.3Z" /></symbol>
       </defs></svg>
-      <header className="mast"><div className="nav-shell">
-        <a className="brand" href="/" aria-label="Ligação Noel, início"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></a>
-        <nav aria-label="Navegação"><a href="/#como">Como funciona</a><a href="/#planos">Planos</a></nav>
-      </div></header>
 
       <main className="shell pedido">
         {/* formulário */}
@@ -55,6 +51,7 @@ export default async function Pedido() {
           </aside>
           <form id="form" className="quiz" noValidate>
             <div className="quiz-topo">
+              <a className="quiz-logo" href="/" aria-label="Ligação Noel, início"><img src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></a>
               <button type="button" className="quiz-voltar" id="voltar" aria-label="Voltar ao passo anterior" hidden>←</button>
               <ol className="quiz-progresso" id="progresso" aria-hidden="true"></ol>
               <span className="quiz-contagem" id="contagem" aria-live="polite">Passo 1 de 3</span>
