@@ -24,7 +24,7 @@ export default async function Painel() {
       {/* Login */}
       <section id="login" hidden>
         <form id="form-login" className="login-card">
-          <div className="brand grande"><svg><use href="#estrela" /></svg>Alô, Noel!</div>
+          <div className="brand grande"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></div>
           <p className="muted">Painel de pedidos</p>
           <label>Senha <input type="password" id="senha" autoComplete="current-password" required /></label>
           <button className="btn berry largo" type="submit">Entrar</button>
@@ -35,7 +35,7 @@ export default async function Painel() {
       {/* App */}
       <div id="app" hidden>
         <header className="mast">
-          <div className="brand"><svg><use href="#estrela" /></svg>Alô, Noel!</div>
+          <div className="brand"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></div>
           <div className="sub">Painel de pedidos</div>
           <span className="pill teste">AMBIENTE DE TESTE</span>
           <div className="dir">

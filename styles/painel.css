@@ -208,3 +208,7 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
   .acao-fixa{display:block;position:sticky;bottom:0;margin:14px -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 30%)}
   .acao-fixa .btn{width:100%;padding:14px;font-size:15px}
 }
+
+/* logotipo "Ligação Noel" */
+.brand .logo{display:block;height:44px;width:auto}
+.brand.grande .logo{height:120px;margin:0 auto}

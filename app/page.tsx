@@ -30,7 +30,7 @@ export default async function Landing() {
       <a className="skip" href="#inicio">Ir para o conteúdo</a>
       <header className="mast">
         <div className="nav-shell">
-          <a className="brand" href="#inicio"><svg aria-hidden="true"><use href="#star" /></svg>Alô, Noel!</a>
+          <a className="brand" href="#inicio" aria-label="Ligação Noel, início"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></a>
           <nav aria-label="Navegação principal"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas" className="nav-duvidas">Dúvidas</a><a href="/pedido" className="pedir">Fazer pedido</a></nav>
         </div>
       </header>
@@ -140,7 +140,7 @@ export default async function Landing() {
         </section>
         <section className="last-call"><div className="shell reveal"><p>Tem alguém esperando<br />do outro lado.</p><button className="primary open-demo" type="button"><svg aria-hidden="true"><use href="#receiver" /></svg>Atender o Papai Noel</button><a className="secondary last-order" href="/pedido">Fazer o pedido</a></div></section>
       </main>
-      <footer><div className="shell"><a className="brand" href="#inicio">Alô, Noel!</a><span>Uma surpresa de Natal, pelo nome.</span><a href="#inicio">Voltar ao início</a></div></footer>
+      <footer><div className="shell"><a className="brand" href="#inicio" aria-label="Ligação Noel, início"><img className="logo" src="/logo-ligacao-noel.webp" alt="Ligação Noel" width={640} height={446} /></a><span>Uma surpresa de Natal, pelo nome.</span><a href="#inicio">Voltar ao início</a></div></footer>
       <dialog id="stage" aria-label="Prévia da chamada do Papai Noel" aria-describedby="disclosure"><div className="stage-inner"><button id="close" type="button" aria-label="Fechar prévia">×</button><div id="stage-phone"></div><p id="disclosure">Exemplo de chamada feita para o Renato. Se você permitir, sua câmera aparece só no seu aparelho e nada é gravado.</p></div></dialog>
       <ScriptsDaPagina srcs={["/pixel.js", "/app.js?v=20261209c", "/anim.js?v=20261209a", "/depoimentos.js?v=20261209c"]} />
     </>

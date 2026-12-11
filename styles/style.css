@@ -413,3 +413,11 @@ body .phone .marca-passando span { animation: marca-anda 11s linear infinite !im
   .ribbon-set a { font-size: 1.35rem; }
   .ribbon-set span { font-size: 15px; }
 }
+
+/* ---------- logotipo "Ligação Noel" ---------- */
+.brand .logo { display: block; height: 72px; width: auto; filter: drop-shadow(0 3px 8px #0003); }
+footer .brand .logo { height: 80px; }
+@media (max-width: 700px) {
+  .brand .logo { height: 50px; }
+  footer .brand .logo { height: 64px; }
+}
