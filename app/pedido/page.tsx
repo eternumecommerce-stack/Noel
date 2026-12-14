@@ -137,7 +137,7 @@ export default async function Pedido() {
         </section>
       </main>
 
-      <ScriptsDaPagina srcs={["/pixel.js", "/static/pedido.js?v=20261209d"]} />
+      <ScriptsDaPagina srcs={["/pixel.js", "/static/pedido.js?v=20261214a"]} />
     </>
   );
 }

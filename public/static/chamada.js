@@ -6,6 +6,8 @@
   const $ = (id) => document.getElementById(id);
   const tela = $('tela');
   const video = $('video');
+  // Vídeo da chamada de teste (/teste). Sem o arquivo, a prévia usa a foto parada.
+  const VIDEO_TESTE = '/chamada-teste.mp4';
   const fundo = $('fundo');
   const camera = $('camera');
   const camFundo = $('cam-fundo');
@@ -105,6 +107,8 @@
     // No teste do site a chamada já começa tocando (sem a tela da câmera).
     if (TESTE) {
       querCamera = false;
+      video.src = VIDEO_TESTE; // já vai carregando enquanto toca
+      video.preload = 'auto';
       // sem toque na página o navegador segura o som: o primeiro toque libera o toque da chamada
       document.addEventListener('pointerdown', () => { try { if (audio) audio.resume(); } catch { /* sem som */ } }, { once: true });
       return chamar();
@@ -163,10 +167,14 @@
     $('erro-video').hidden = true;
     $('esperando').hidden = true;
     if (TESTE) {
-      video.hidden = true;
-      $('foto-teste').hidden = false;
       $('conectando').classList.add('some');
-      iniciarRelogio();
+      video.hidden = false;
+      $('foto-teste').hidden = true;
+      tela.classList.add('com-video-teste');
+      video.currentTime = 0;
+      video.muted = false;
+      // dentro do toque em "Atender": o navegador deixa tocar com som
+      video.play().then(iniciarRelogio).catch(usarFotoTeste);
     } else {
       video.hidden = false;
       $('foto-teste').hidden = true;
@@ -297,7 +305,16 @@
     timerEsperando = setTimeout(() => { if (tela.dataset.estado === 'ativa' && $('erro-video').hidden) $('esperando').hidden = false; }, 1500);
   });
   video.addEventListener('playing', () => { clearTimeout(timerEsperando); $('esperando').hidden = true; });
-  video.addEventListener('error', () => { if (tela.dataset.estado === 'ativa') mostrarErro(); });
+  video.addEventListener('error', () => { if (tela.dataset.estado === 'ativa') (TESTE ? usarFotoTeste() : mostrarErro()); });
+
+  // Teste sem o arquivo do vídeo (ou o navegador recusou tocar): mostra a foto parada.
+  function usarFotoTeste() {
+    video.pause();
+    video.hidden = true;
+    $('foto-teste').hidden = false;
+    tela.classList.remove('com-video-teste');
+    iniciarRelogio();
+  }
 
   function mostrarErro() {
     $('esperando').hidden = true;

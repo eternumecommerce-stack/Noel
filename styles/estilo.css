@@ -97,6 +97,7 @@ svg{fill:currentColor}
 .modo-teste .marca-passando{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .marca-passando span{position:absolute;white-space:nowrap;text-align:center;font-weight:700;font-size:14px;line-height:1.25;letter-spacing:.06em;color:#ffffff70;text-shadow:0 1px 3px #0008;animation:marca-anda 11s linear infinite!important}
 @keyframes marca-anda{0%{left:8%;top:22%}25%{left:42%;top:50%}50%{left:10%;top:70%}75%{left:40%;top:34%}100%{left:8%;top:22%}}
+.modo-teste.com-video-teste .marca-passando,.modo-teste.com-video-teste .tag-teste{display:none}
 .modo-teste .tag-teste{display:flex;position:absolute;z-index:6;left:14px;right:14px;bottom:calc(128px + env(safe-area-inset-bottom));gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#0b0806b3;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12.5px;line-height:1.35;color:#ffffffd8}
 .tag-teste b{flex:none;background:var(--red);color:#fff;border-radius:999px;padding:3px 9px;font-size:10.5px;letter-spacing:.12em}
 

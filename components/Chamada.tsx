@@ -145,7 +145,7 @@ export default function Chamada() {
         </div>
       </div>
       </div>
-      <ScriptsDaPagina srcs={["/static/chamada.js?v=20261211c"]} />
+      <ScriptsDaPagina srcs={["/static/chamada.js?v=20261214a"]} />
     </>
   );
 }

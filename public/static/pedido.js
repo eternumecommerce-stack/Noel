@@ -139,6 +139,7 @@
     const botao = $('#enviar');
     botao.disabled = true;
     botao.textContent = 'Enviando…';
+    let saindo = false; // indo para o checkout: o botão fica travado até a página trocar
     try {
       const r = await fetch('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
       const d = await r.json().catch(() => ({}));
@@ -157,16 +158,29 @@
       }
       sessionStorage.removeItem('noel-chave');
       history.replaceState(null, '', location.pathname + location.search); // tira o #passo do endereço
+      // Pagamento online: vai direto para o checkout. A página "Pedido recebido" só aparece na volta.
+      if (pagamentoOnline && d.pagamento_status !== 'confirmado') {
+        botao.textContent = 'Indo para o pagamento…';
+        px('Lead', { value: VALORES[d.plano], currency: 'BRL' }, 'lead-' + d.referencia);
+        try {
+          const url = await abrirCheckout(d.referencia);
+          if (url) { saindo = true; location.href = url; return; }
+        } catch { /* não abriu: mostra a página com o botão "Pagar agora" */ }
+        mostrarConfirmacao(d, 'O pagamento não abriu agora. Toque em “Pagar agora” para tentar de novo.');
+        return;
+      }
       mostrarConfirmacao(d);
     } catch {
       $('#erro').textContent = 'Sem conexão. Confira a internet e tente de novo.';
     } finally {
-      botao.disabled = false;
-      botao.textContent = 'Fazer pedido';
+      if (!saindo) {
+        botao.disabled = false;
+        botao.textContent = 'Fazer pedido';
+      }
     }
   });
 
-  function mostrarConfirmacao(d) {
+  function mostrarConfirmacao(d, textoPagamento) {
     $('#etapa-form').hidden = true;
     $('#etapa-ok').hidden = false;
     $('#ok-ref').textContent = d.referencia;
@@ -175,7 +189,7 @@
     px('Lead', { value: VALORES[d.plano], currency: 'BRL' }, 'lead-' + d.referencia);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (d.pagamento_status === 'confirmado') return marcarPago();
-    if (pagamentoOnline) return oferecerPagamento(d.referencia);
+    if (pagamentoOnline) return oferecerPagamento(d.referencia, textoPagamento);
     if (!pagamentoTeste) {
       $('#simular').hidden = true;
       $('#pag-texto').textContent = 'Pedido recebido! Em instantes chamamos você no WhatsApp com o Pix para pagamento.';
@@ -194,6 +208,16 @@
     };
   }
 
+  // Cria a página de pagamento do provedor. Devolve o endereço, ou null se o pedido já estava pago.
+  async function abrirCheckout(ref) {
+    px('AddPaymentInfo', { currency: 'BRL' });
+    const r = await fetch(`/api/pedidos/${encodeURIComponent(ref)}/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    if (d.ja_pago) return null;
+    if (!r.ok || !d.url) throw new Error('checkout');
+    return d.url;
+  }
+
   function oferecerPagamento(ref, texto) {
     $('#pag-teste').hidden = true;
     $('#pag-online').hidden = false;
@@ -201,15 +225,12 @@
     const b = $('#pagar');
     b.hidden = false;
     b.onclick = async () => {
-      px('AddPaymentInfo', { currency: 'BRL' });
       b.disabled = true;
       b.textContent = 'Abrindo o pagamento…';
       try {
-        const r = await fetch(`/api/pedidos/${encodeURIComponent(ref)}/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-        const d = await r.json().catch(() => ({}));
-        if (d.ja_pago) return location.reload();
-        if (!r.ok || !d.url) throw new Error();
-        location.href = d.url;
+        const url = await abrirCheckout(ref);
+        if (!url) return location.reload(); // já estava pago
+        location.href = url;
       } catch {
         b.disabled = false;
         b.textContent = 'Pagar agora';
