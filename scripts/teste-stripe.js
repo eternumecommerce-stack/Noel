@@ -102,6 +102,12 @@ test('stripe: checkout com preço do servidor e volta com a sessão', async () =
   assert.equal(f.client_reference_id, ped.referencia);
   assert.equal(f.success_url, `${B}/pedido?ref=${ped.referencia}&session_id={CHECKOUT_SESSION_ID}`);
   assert.equal(f.cancel_url, `${B}/pedido?ref=${ped.referencia}`);
+  // a volta é para o site onde o pedido foi feito (localhost aqui); origem desconhecida volta para BASE_URL
+  const comOrigem = (o) => fetch(`${B}/api/pedidos/${ped.referencia}/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: o }, body: '{}' });
+  await comOrigem('http://localhost:8797');
+  assert.equal(stripe.criadas.at(-1).success_url, `http://localhost:8797/pedido?ref=${ped.referencia}&session_id={CHECKOUT_SESSION_ID}`);
+  await comOrigem('https://malicioso.exemplo');
+  assert.equal(stripe.criadas.at(-1).cancel_url, `${B}/pedido?ref=${ped.referencia}`, 'origem desconhecida não vira endereço de volta');
   assert.equal((await post('/api/pedidos/NOEL-NAOEXI/checkout')).status, 404);
 
   // ainda aberta: pendente; paga: confirmado; e o checkout passa a dizer que já está pago

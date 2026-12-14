@@ -1,4 +1,4 @@
-import { ipDe, json, limitar, rota } from '@/lib/servidor';
+import { ipDe, json, limitar, origemDaVolta, rota } from '@/lib/servidor';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +12,7 @@ export const POST = rota<{ referencia: string }>(async ({ req, params, app }) =>
   if (!pedido) return json(404, { erro: 'pedido_nao_encontrado', mensagem: 'Pedido não encontrado.' });
   if (pedido.pagamento_status === 'confirmado') return json(200, { ja_pago: true });
   try {
-    return json(200, await provedor.criarCheckout(pedido));
+    return json(200, await provedor.criarCheckout(pedido, origemDaVolta(app, req)));
   } catch (e) {
     const erro = e as Error & { dados?: unknown };
     const nome = provedor === app.stripe ? 'stripe' : 'mercadopago';

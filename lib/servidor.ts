@@ -183,6 +183,20 @@ export function cookieSessao(app: App, token: string, maxAge: number): string {
   return `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${seguro ? '; Secure' : ''}`;
 }
 
+// ---------- volta do pagamento ----------
+// O cliente volta do checkout para o mesmo site onde fez o pedido (endereço oficial, endereços da
+// Vercel ou, fora da Vercel, localhost). Qualquer outra origem volta para BASE_URL.
+export function origemDaVolta(app: App, req: Request): string {
+  const origem = (req.headers.get('origin') || '').replace(/\/$/, '');
+  if (!origem) return app.config.BASE_URL;
+  const vercel = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]
+    .filter(Boolean).map((h) => 'https://' + h);
+  const permitidas = [app.config.BASE_URL, app.config.LINK_BASE_URL, ...vercel];
+  if (permitidas.includes(origem)) return origem;
+  if (!app.config.NA_VERCEL && /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(origem)) return origem;
+  return app.config.BASE_URL;
+}
+
 // ---------- CORS (só para o frontend do Codex, se ele estiver em outra origem) ----------
 export function aplicarCors(app: App, req: Request, publicoTotal: boolean): Record<string, string> {
   const origem = req.headers.get('origin');
