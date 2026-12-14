@@ -110,13 +110,12 @@ export async function lerJson<T = Record<string, unknown>>(app: App, req: Reques
   catch { throw erroNegocio(app, 400, 'json_invalido', 'JSON inválido.'); }
 }
 
-// Pelo túnel da Cloudflare o IP real vem em CF-Connecting-IP. O servidor escuta só em 127.0.0.1
-// (scripts dev/start), então toda conexão é local, como no servidor antigo. Sem esse cabeçalho,
-// usa o endereço que o Next.js repassa em X-Forwarded-For.
+// IP de quem acessa (para o limite de tentativas). Na Vercel vem em X-Real-IP / X-Forwarded-For,
+// preenchidos pela própria Vercel; no computador, o Next.js repassa o endereço local.
 export function ipDe(req: Request): string {
-  const cf = req.headers.get('cf-connecting-ip');
-  if (cf) return 'cf:' + cf.slice(0, 64);
-  return (req.headers.get('x-forwarded-for') || '?').split(',')[0].trim();
+  const real = req.headers.get('x-real-ip');
+  if (real) return real.trim().slice(0, 64);
+  return (req.headers.get('x-forwarded-for') || '?').split(',')[0].trim().slice(0, 64);
 }
 
 export function limitar(app: App, chave: string, max: number, janelaMs: number) {

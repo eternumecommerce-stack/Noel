@@ -116,7 +116,7 @@ export default function Chamada() {
               <video id="camera" playsInline muted autoPlay></video>
               <span className="voce">Você</span>
             </div>
-            <div className="marca-passando" aria-hidden="true"><span>ALÔ, NOEL! · TESTE<br />alomagico.com.br</span></div>
+            <div className="marca-passando" aria-hidden="true"><span>LIGAÇÃO NOEL · TESTE</span></div>
             <div className="tag-teste"><b>TESTE</b><span>Esta prévia é estática. Na chamada final, o Papai Noel fala o nome da criança e conta a história escolhida.</span></div>
             <div className="conectando" id="conectando"><div className="girando"></div><p>Conectando…</p></div>
             <div className="aviso" id="esperando" hidden><div className="girando"></div><p>Sinal fraco… segurando a linha</p></div>

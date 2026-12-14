@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Endereço público (túnel da Cloudflare) liberado para o `next dev` quando BASE_URL estiver no .env.
+// Host de BASE_URL liberado para o `next dev` (abrir o servidor de desenvolvimento por esse endereço).
 const hostPublico = (() => {
   try { return new URL(process.env.BASE_URL ?? "").hostname; } catch { return undefined; }
 })();
