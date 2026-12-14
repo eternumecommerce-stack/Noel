@@ -10,7 +10,7 @@ export const POST = rota(async ({ req, app }) => {
   const corpo = await lerJson(app, req);
   const chave = req.headers.get('idempotency-key');
   if (chave && !corpo.chave_origem) corpo.chave_origem = String(chave);
-  const { pedido, reutilizado } = app.svc.criarPedido(corpo, 'formulario');
+  const { pedido, reutilizado } = await app.svc.criarPedido(corpo, 'formulario');
   return json(reutilizado ? 200 : 201, { ...app.svc.resumoPublicoDoPedido(pedido), reutilizado }, cors);
 });
 

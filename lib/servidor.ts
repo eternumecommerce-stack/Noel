@@ -19,14 +19,13 @@ type ModServico = typeof import('./servico.js');
 
 export type App = {
   config: Config;
-  db: { close(): void };
+  db: { tipo: string; fechar(): Promise<void> };
   svc: Servico;
   mp: MercadoPago;
   stripe: Stripe;
   ErroNegocio: ModServico['ErroNegocio'];
   PLANOS: ModServico['PLANOS'];
   AVISO_LINK: ModServico['AVISO_LINK'];
-  sessoes: Map<string, number>; // token -> expira (ms)
   limites: Map<string, { n: number; reinicia: number }>;
 };
 
@@ -47,7 +46,7 @@ export function obterApp(): Promise<App> {
     const servico = await import('./servico.js');
     const { criarMercadoPago } = await import('./mercadopago.js');
     const { criarStripe } = await import('./stripe.js');
-    const db = abrirBanco(config.DATA_DIR);
+    const db = await abrirBanco(config);
     return {
       config,
       db,
@@ -57,7 +56,6 @@ export function obterApp(): Promise<App> {
       ErroNegocio: servico.ErroNegocio,
       PLANOS: servico.PLANOS,
       AVISO_LINK: servico.AVISO_LINK,
-      sessoes: new Map(),
       limites: new Map(),
     };
   })().catch((e) => {
@@ -164,15 +162,21 @@ export async function servirArquivo(req: Request, caminho: string, mime: string,
 // ---------- sessões do painel ----------
 const COOKIE = 'noel_sessao';
 
-export function sessaoValida(app: App, req: NextRequest): boolean {
-  const t = req.cookies.get(COOKIE)?.value;
-  const exp = t && app.sessoes.get(t);
-  if (!t || !exp) return false;
-  if (exp < Date.now()) { app.sessoes.delete(t); return false; }
-  return true;
+// A sessão é um token assinado (validade + assinatura), sem nada guardado no servidor: na Vercel cada
+// acesso pode cair numa instância diferente. Trocar ADMIN_SENHA ou SEGREDO_ASSINATURA derruba todas as sessões.
+function assinarSessao(app: App, corpo: string): string {
+  const chave = crypto.createHash('sha256').update('sessao:' + app.config.SEGREDO + ':' + app.config.ADMIN_SENHA).digest();
+  return crypto.createHmac('sha256', chave).update(corpo).digest('base64url');
 }
-export function tokenDaSessao(req: NextRequest): string | undefined {
-  return req.cookies.get(COOKIE)?.value;
+export function criarSessao(app: App, horas: number): string {
+  const corpo = `${Date.now() + horas * 3600 * 1000}.${crypto.randomBytes(12).toString('base64url')}`;
+  return `${corpo}.${assinarSessao(app, corpo)}`;
+}
+export function sessaoValida(app: App, req: NextRequest): boolean {
+  const t = req.cookies.get(COOKIE)?.value || '';
+  const m = /^(\d{13})\.([A-Za-z0-9_-]{16})\.([A-Za-z0-9_-]{43})$/.exec(t);
+  if (!m || Number(m[1]) < Date.now()) return false;
+  return iguais(m[3], assinarSessao(app, `${m[1]}.${m[2]}`));
 }
 export function cookieSessao(app: App, token: string, maxAge: number): string {
   const seguro = app.config.BASE_URL.startsWith('https://');

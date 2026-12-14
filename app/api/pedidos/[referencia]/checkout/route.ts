@@ -8,7 +8,7 @@ export const POST = rota<{ referencia: string }>(async ({ req, params, app }) =>
   const provedor = app.stripe.ativo ? app.stripe : app.mp.ativo ? app.mp : null;
   if (!provedor) return json(404, { erro: 'nao_encontrado' });
   limitar(app, 'checkout:' + ipDe(req), 30, 60 * 60 * 1000);
-  const pedido = app.svc.pedidoPorReferencia(params.referencia);
+  const pedido = await app.svc.pedidoPorReferencia(params.referencia);
   if (!pedido) return json(404, { erro: 'pedido_nao_encontrado', mensagem: 'Pedido não encontrado.' });
   if (pedido.pagamento_status === 'confirmado') return json(200, { ja_pago: true });
   try {

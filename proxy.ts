@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
 
   const caminho = request.nextUrl.pathname;
   let csp: string;
-  if (caminho === "/painel") {
+  if (caminho === "/painel" || caminho === "/admin") {
     csp = `default-src 'self'; media-src 'self' blob:; img-src 'self' data:; ${estilo()}; ${script}; frame-ancestors 'none'`;
   } else if (caminho === "/teste" || caminho.startsWith("/c/")) {
     // Fontes do Google liberadas como na landing (mesmo visual).
@@ -36,5 +36,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/index.html", "/pedido", "/painel", "/teste", "/c/:codigo"],
+  matcher: ["/", "/index.html", "/pedido", "/painel", "/admin", "/teste", "/c/:codigo"],
 };

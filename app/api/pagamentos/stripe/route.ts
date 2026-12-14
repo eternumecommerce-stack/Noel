@@ -25,7 +25,7 @@ export const POST = rota(async ({ req, app }) => {
     return json((e as { status?: number }).status === 404 ? 200 : 500, { erro: 'consulta_falhou' });
   }
   if (!info) return json(200, { ignorado: true });
-  try { return json(200, app.svc.aplicarPagamentoOnline(info)); } catch (e) {
+  try { return json(200, await app.svc.aplicarPagamentoOnline(info)); } catch (e) {
     if (ehErroNegocio(app, e)) return json(200, { ignorado: e.codigo });
     throw e;
   }

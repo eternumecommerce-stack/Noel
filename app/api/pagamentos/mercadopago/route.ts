@@ -17,7 +17,7 @@ export const POST = rota(async ({ req, url, app }) => {
     console.error('[mercadopago] aviso', id, (e as Error).message);
     return json((e as { status?: number }).status === 404 ? 200 : 500, { erro: 'consulta_falhou' });
   }
-  try { return json(200, app.svc.aplicarPagamentoOnline(info)); } catch (e) {
+  try { return json(200, await app.svc.aplicarPagamentoOnline(info)); } catch (e) {
     if (ehErroNegocio(app, e)) return json(200, { ignorado: e.codigo });
     throw e;
   }

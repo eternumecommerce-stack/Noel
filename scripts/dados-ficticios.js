@@ -10,8 +10,13 @@ const config = require('../lib/config');
 const { abrirBanco } = require('../lib/db');
 const { criarServico } = require('../lib/servico');
 
-const db = abrirBanco(config.DATA_DIR);
-const svc = criarServico(db, config);
+// Com DATABASE_URL os pedidos fictícios iriam para o banco de verdade, junto dos clientes reais.
+if (config.DATABASE_URL && !process.argv.includes('--no-postgres-mesmo')) {
+  console.error('DATABASE_URL está definida: isto gravaria pedidos fictícios no banco real.\n' +
+    'Rode sem DATABASE_URL (usa SQLite local) ou, se quiser mesmo, com --no-postgres-mesmo.');
+  process.exit(1);
+}
+let svc;
 const dirTemp = path.join(config.DATA_DIR, 'videos');
 
 function gerarVideoTeste(linha1, linha2, cor, freq) {
@@ -28,44 +33,49 @@ function gerarVideoTeste(linha1, linha2, cor, freq) {
   return { caminho: saida, bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') };
 }
 
-function prepararPedido(chave, dados, video) {
-  let p = svc.pedidoPorChave(chave);
-  if (!p) p = svc.criarPedido({ ...dados, chave_origem: chave, aceite_link_publico: true }, 'dados_ficticios').pedido;
+async function prepararPedido(chave, dados, video) {
+  let p = await svc.pedidoPorChave(chave);
+  if (!p) p = (await svc.criarPedido({ ...dados, chave_origem: chave, aceite_link_publico: true }, 'dados_ficticios')).pedido;
   if (video && !p.video_id) {
     const v = gerarVideoTeste(...video);
-    p = svc.anexarVideo(p.id, v.caminho, { sha256: v.sha256, bytes: v.bytes, nomeOriginal: `teste-${dados.nome_exibicao}-${dados.plano}.mp4` });
+    p = await svc.anexarVideo(p.id, v.caminho, { sha256: v.sha256, bytes: v.bytes, nomeOriginal: `teste-${dados.nome_exibicao}-${dados.plano}.mp4` });
   }
   return p;
 }
 
+async function principal() {
+const db = await abrirBanco(config);
+svc = criarServico(db, config);
 // 1) Miller, plano "Pelo nome" — liberado
-let a = prepararPedido('demo-miller-nome-0001', {
+const a = await prepararPedido('demo-miller-nome-0001', {
   plano: 'nome', nome_exibicao: 'Miller', responsavel_nome: 'Responsável Fictício A', responsavel_whatsapp: '31900000001',
 }, ['MILLER', 'plano Pelo nome', '0x8b1e2d', 440]);
 // 2) Outro Miller, plano "Mensagem da família", outro vídeo — liberado
-let b = prepararPedido('demo-miller-familia-0002', {
+const b = await prepararPedido('demo-miller-familia-0002', {
   plano: 'familia', nome_exibicao: 'Miller', pronuncia: 'MÍ-ler', responsavel_nome: 'Responsável Fictício B', responsavel_whatsapp: '31900000002',
   detalhes: ['Adora o cachorro Pipoca', 'Perdeu o primeiro dente', 'Quer uma bicicleta azul'],
 }, ['MILLER', 'Mensagem da familia', '0x1f5e3a', 660]);
 // 3) Natanael — pago, mas vídeo ainda em produção (o link mostra a mensagem neutra)
-const c = prepararPedido('demo-natanael-nome-0003', {
+const c = await prepararPedido('demo-natanael-nome-0003', {
   plano: 'nome', nome_exibicao: 'Natanael', responsavel_nome: 'Responsável Fictício C', responsavel_whatsapp: '31900000003',
 }, null);
 
 // Mais pedidos fictícios para o quadro ter todas as etapas
-const helena = prepararPedido('demo-helena-familia-0004', { plano: 'familia', nome_exibicao: 'Helena', responsavel_nome: 'Responsável Fictício D', responsavel_whatsapp: '31900000004', detalhes: ['Faz balé às quartas', 'Tem uma irmã chamada Clara'] }, null);
-const davi = prepararPedido('demo-davi-nome-0005', { plano: 'nome', nome_exibicao: 'Davi', responsavel_nome: 'Responsável Fictício E', responsavel_whatsapp: '31900000005' }, null);
-const alice = prepararPedido('demo-alice-nome-0006', { plano: 'nome', nome_exibicao: 'Alice', responsavel_nome: 'Responsável Fictício F', responsavel_whatsapp: '31900000006' }, ['ALICE', 'plano Pelo nome', '0x6b2a48', 520]);
-const theo = prepararPedido('demo-theo-familia-0007', { plano: 'familia', nome_exibicao: 'Theo', responsavel_nome: 'Responsável Fictício G', responsavel_whatsapp: '31900000007', detalhes: ['Ama dinossauros'] }, ['THEO', 'Mensagem da familia', '0x2b4f6e', 580]);
-const laura = prepararPedido('demo-laura-nome-0008', { plano: 'nome', nome_exibicao: 'Laura', responsavel_nome: 'Responsável Fictício H', responsavel_whatsapp: '31900000008' }, ['LAURA', 'plano Pelo nome', '0x7a4a12', 620]);
-for (const p of [helena, alice, theo, laura]) svc.registrarPagamento({ evento_id: `demo:${p.id}`, pedido_id: p.id, status: 'confirmado', valor_centavos: p.preco_centavos });
-svc.aprovarVideo(theo.id);
-svc.aprovarVideo(laura.id); svc.liberar(laura.id); svc.marcarEnviado(laura.id);
+const helena = await prepararPedido('demo-helena-familia-0004', { plano: 'familia', nome_exibicao: 'Helena', responsavel_nome: 'Responsável Fictício D', responsavel_whatsapp: '31900000004', detalhes: ['Faz balé às quartas', 'Tem uma irmã chamada Clara'] }, null);
+const davi = await prepararPedido('demo-davi-nome-0005', { plano: 'nome', nome_exibicao: 'Davi', responsavel_nome: 'Responsável Fictício E', responsavel_whatsapp: '31900000005' }, null);
+const alice = await prepararPedido('demo-alice-nome-0006', { plano: 'nome', nome_exibicao: 'Alice', responsavel_nome: 'Responsável Fictício F', responsavel_whatsapp: '31900000006' }, ['ALICE', 'plano Pelo nome', '0x6b2a48', 520]);
+const theo = await prepararPedido('demo-theo-familia-0007', { plano: 'familia', nome_exibicao: 'Theo', responsavel_nome: 'Responsável Fictício G', responsavel_whatsapp: '31900000007', detalhes: ['Ama dinossauros'] }, ['THEO', 'Mensagem da familia', '0x2b4f6e', 580]);
+const laura = await prepararPedido('demo-laura-nome-0008', { plano: 'nome', nome_exibicao: 'Laura', responsavel_nome: 'Responsável Fictício H', responsavel_whatsapp: '31900000008' }, ['LAURA', 'plano Pelo nome', '0x7a4a12', 620]);
+for (const p of [helena, alice, theo, laura]) await svc.registrarPagamento({ evento_id: `demo:${p.id}`, pedido_id: p.id, status: 'confirmado', valor_centavos: p.preco_centavos });
+await svc.aprovarVideo(theo.id);
+await svc.aprovarVideo(laura.id); await svc.liberar(laura.id); await svc.marcarEnviado(laura.id);
 
-for (const p of [a, b, c]) svc.registrarPagamento({ evento_id: `demo:${p.id}`, pedido_id: p.id, status: 'confirmado', valor_centavos: p.preco_centavos });
-for (const p of [a, b]) { svc.aprovarVideo(p.id); svc.liberar(p.id); }
+for (const p of [a, b, c]) await svc.registrarPagamento({ evento_id: `demo:${p.id}`, pedido_id: p.id, status: 'confirmado', valor_centavos: p.preco_centavos });
+for (const p of [a, b]) { await svc.aprovarVideo(p.id); await svc.liberar(p.id); }
 
-const link = (p) => `${config.LINK_BASE_URL}/c/${svc.exigirPedido(p.id).codigo}`;
+const atual = {};
+for (const [k, p] of Object.entries({ a, b, c })) atual[k] = await svc.exigirPedido(p.id);
+const link = (k) => `${config.LINK_BASE_URL}/c/${atual[k].codigo}`;
 const linhas = [
   '# Links de demonstração (dados fictícios)',
   '',
@@ -73,9 +83,9 @@ const linhas = [
   '',
   '| Pedido | Plano | Situação | Link |',
   '| --- | --- | --- | --- |',
-  `| Miller (${svc.exigirPedido(a.id).referencia}) | Pelo nome | liberado | ${link(a)} |`,
-  `| Miller (${svc.exigirPedido(b.id).referencia}) | Mensagem da família | liberado | ${link(b)} |`,
-  `| Natanael (${svc.exigirPedido(c.id).referencia}) | Pelo nome | pago, vídeo em produção | ${link(c)} |`,
+  `| Miller (${atual.a.referencia}) | Pelo nome | liberado | ${link('a')} |`,
+  `| Miller (${atual.b.referencia}) | Mensagem da família | liberado | ${link('b')} |`,
+  `| Natanael (${atual.c.referencia}) | Pelo nome | pago, vídeo em produção | ${link('c')} |`,
   '',
   'Os dois Miller abrem vídeos diferentes (vermelho = Pelo nome, verde = Mensagem da família).',
   'O Natanael mostra a mensagem neutra até o vídeo ser anexado, aprovado e liberado no painel.',
@@ -83,3 +93,7 @@ const linhas = [
 ];
 fs.writeFileSync(path.join(config.RAIZ, 'LINKS-DEMO.md'), linhas.join('\n'));
 console.log(linhas.join('\n'));
+await db.fechar();
+}
+
+principal().catch((e) => { console.error(e); process.exit(1); });

@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic';
 export const POST = rota(async ({ req, app }) => {
   if (!iguais(req.headers.get('x-webhook-segredo') || '', app.config.WEBHOOK_SEGREDO)) return json(401, { erro: 'nao_autorizado' });
   const corpo = await lerJson(app, req);
-  return json(200, app.svc.registrarPagamento(corpo));
+  return json(200, await app.svc.registrarPagamento(corpo));
 });

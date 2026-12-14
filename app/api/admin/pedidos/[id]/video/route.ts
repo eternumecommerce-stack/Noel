@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 // Upload: corpo = bytes do vídeo (fetch/XHR com o File como body). Grava direto no disco.
 export const PUT = rota<{ id: string }>(async ({ req, params, url, app }) => {
   const { config, svc } = app;
-  svc.exigirPedido(params.id);
+  await svc.exigirPedido(params.id);
   const max = config.MAX_VIDEO_MB * 1024 * 1024;
   const grande = () => erroNegocio(app, 413, 'video_grande', `Máximo ${config.MAX_VIDEO_MB} MB.`);
   const declarado = Number(req.headers.get('content-length') || 0);
@@ -39,6 +39,6 @@ export const PUT = rota<{ id: string }>(async ({ req, params, url, app }) => {
   if (bytes < 12) { fs.rmSync(temp, { force: true }); throw erroNegocio(app, 400, 'video_vazio', 'Arquivo vazio.'); }
   const nomeHeader = req.headers.get('x-nome-arquivo');
   const nomeOriginal = nomeHeader ? decodeURIComponent(nomeHeader) : null;
-  const pedido = svc.anexarVideo(params.id, temp, { sha256: hash.digest('hex'), bytes, nomeOriginal, confirmarTroca: url.searchParams.get('confirmar_troca') === '1' });
-  return json(200, { pedido: svc.visaoPainel(pedido, true) });
+  const pedido = await svc.anexarVideo(params.id, temp, { sha256: hash.digest('hex'), bytes, nomeOriginal, confirmarTroca: url.searchParams.get('confirmar_troca') === '1' });
+  return json(200, { pedido: await svc.visaoPainel(pedido, true) });
 }, { admin: true });

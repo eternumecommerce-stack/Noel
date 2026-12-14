@@ -9,7 +9,7 @@ type Info = { referencia?: string | null } | null;
 // (funciona mesmo sem o aviso automático, como no teste local).
 export const GET = rota<{ referencia: string }>(async ({ req, params, url, app }) => {
   limitar(app, 'retorno:' + ipDe(req), 120, 60 * 60 * 1000);
-  const pedido = app.svc.pedidoPorReferencia(params.referencia);
+  const pedido = await app.svc.pedidoPorReferencia(params.referencia);
   const sessao = url.searchParams.get('session_id');
   const pid = url.searchParams.get('payment_id');
   if (!pedido || !(sessao || pid)) return json(404, { erro: 'nao_encontrado' });
@@ -23,6 +23,6 @@ export const GET = rota<{ referencia: string }>(async ({ req, params, url, app }
   }
   // O pagamento informado tem que ser deste pedido; senão não revela nada.
   if (!info || info.referencia !== pedido.referencia) return json(404, { erro: 'nao_encontrado' });
-  try { app.svc.aplicarPagamentoOnline(info); } catch (e) { if (!ehErroNegocio(app, e)) throw e; }
-  return json(200, app.svc.resumoPublicoDoPedido(app.svc.pedidoPorReferencia(params.referencia)));
+  try { await app.svc.aplicarPagamentoOnline(info); } catch (e) { if (!ehErroNegocio(app, e)) throw e; }
+  return json(200, app.svc.resumoPublicoDoPedido(await app.svc.pedidoPorReferencia(params.referencia)));
 });
